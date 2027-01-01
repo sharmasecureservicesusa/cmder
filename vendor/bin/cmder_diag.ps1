@@ -1,45 +1,64 @@
-write-host ------------------------------------
-write-host get-childitem "$env:CMDER_ROOT"
-write-host ------------------------------------
-get-childitem "$env:CMDER_ROOT"
+if (Test-Path "$env:TEMP\cmder_diag_ps.log") {
+    Remove-Item "$env:TEMP\cmder_diag_ps.log"
+}
 
-write-host ''
-write-host ------------------------------------
-write-host get-childitem "$env:CMDER_ROOT/vendor"
-write-host ------------------------------------
-get-childitem "$env:CMDER_ROOT/vendor"
+$CmderDiag = {
+    ""
+    "------------------------------------"
+    "Get-ChildItem env:"
+    "------------------------------------"
+    Get-ChildItem env: | Format-Table -AutoSize -Wrap 2>&1
 
-write-host ''
-write-host ------------------------------------
-write-host get-childitem -s "$env:CMDER_ROOT/bin"
-write-host ------------------------------------
-get-childitem -s "$env:CMDER_ROOT/bin"
+    ""
+    "------------------------------------"
+    "Get-Command git -All -ErrorAction SilentlyContinue"
+    "------------------------------------"
+    Get-Command git -All -ErrorAction SilentlyContinue
 
-write-host ''
-write-host ------------------------------------
-write-host get-childitem -s "$env:CMDER_ROOT/config"
-write-host ------------------------------------
-get-childitem -s "$env:CMDER_ROOT/config"
+    ""
+    "------------------------------------"
+    "Get-Command clink -All -ErrorAction SilentlyContinue"
+    "------------------------------------"
+    Get-Command clink -All -ErrorAction SilentlyContinue
 
-write-host ''
-write-host ------------------------------------
-write-host get-childitem env:
-write-host ------------------------------------
-get-childitem env: |ft -autosize -wrap
+    ""
+    "------------------------------------"
+    "Systeminfo"
+    "------------------------------------"
+    systeminfo 2>&1
 
-write-host ''
-write-host ------------------------------------
-write-host get-command git
-write-host ------------------------------------
-get-command git
+    "------------------------------------"
+    "Get-ChildItem '$env:CMDER_ROOT'"
+    "------------------------------------"
+    Get-ChildItem "$env:CMDER_ROOT" | Format-Table LastWriteTime, Mode, Length, FullName
 
-write-host ''
-write-host ------------------------------------
-write-host systeminfo
-write-host ------------------------------------
-systeminfo
+    ""
+    "------------------------------------"
+    "Get-ChildItem '$env:CMDER_ROOT/vendor'"
+    "------------------------------------"
+    Get-ChildItem "$env:CMDER_ROOT/vendor" | Format-Table LastWriteTime, Mode, Length, FullName
 
-write-host ''
-write-host ------------------------------------
-write-host Make sure you sanitize this output of private data prior to posting it online for review by the CMDER Team!
-write-host ------------------------------------
+    ""
+    "------------------------------------"
+    "Get-ChildItem -Recurse '$env:CMDER_ROOT/bin'"
+    "------------------------------------"
+    Get-ChildItem -Recurse "$env:CMDER_ROOT/bin" | Format-Table LastWriteTime, Mode, Length, FullName
+
+    ""
+    "------------------------------------"
+    "Get-ChildItem -Recurse '$env:CMDER_ROOT/config'"
+    "------------------------------------"
+    Get-ChildItem -Recurse "$env:CMDER_ROOT/config" | Format-Table LastWriteTime, Mode, Length, FullName
+
+    ""
+    "------------------------------------"
+    "Make sure you sanitize this output of private data prior to posting it online for review by the CMDER Team!"
+    "------------------------------------"
+}
+
+& $CmderDiag | Out-File -FilePath "$env:TEMP\cmder_diag_ps.log"
+
+Get-Content "$env:TEMP\cmder_diag_ps.log"
+
+Write-Output ""
+Write-Output "Above output was saved in $env:TEMP\cmder_diag_ps.log"

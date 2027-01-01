@@ -1,6 +1,6 @@
 @echo off
 
-:: Find root dir
+rem Find root dir
 
 if not defined CMDER_ROOT (
     for /f "delims=" %%i in ("%~dp0\..\..") do (
@@ -23,7 +23,7 @@ if not exist "%CMDER_VSCODE_INIT_ARGS%" (
 
 IF [%1] == [] (
     REM -- manually opened console (Ctrl + Shift + `) --
-    CALL "%~dp0..\init.bat"
+    CALL "%~dp0..\init.cmd"
 ) ELSE (
     REM -- task --
     CALL cmd %*
